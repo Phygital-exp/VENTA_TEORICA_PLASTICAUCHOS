@@ -3,7 +3,7 @@
 // ------------------------------------
 // URL pública del proxy en Railway (rama Proxy)
 const EN_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
-const PROXY_URL = EN_LOCAL ? "http://localhost:3000" : "PENDIENTE_DOMINIO_RAILWAY";
+const PROXY_URL = EN_LOCAL ? "http://localhost:3000" : "https://ventateoricaplasticauchos-production.up.railway.app";
 const TIEMPO_MAXIMO_MS = 60000;
 const CANTIDAD_MAXIMA = 999;
 
