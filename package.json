@@ -1,0 +1,17 @@
+{
+  "name": "proxy-venta-teorica-plasticauchos",
+  "version": "1.0.0",
+  "description": "Proxy para la venta teórica de Plasticauchos (Railway)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}
