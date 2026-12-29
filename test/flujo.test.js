@@ -11,7 +11,7 @@ const AYER = dia(Date.now() - 864e5);
 const db = {
     usuarios_plastico: [111, 222, 333].map((CEDULA) => ({ CEDULA, NOMBRE: `Persona ${CEDULA}` })),
     ingreso_salida_plastico: [
-        { CEDULA: 111, SAP: 1, ESTADO: "EN PUNTO", FECHA_INGRESO: `${HOY}T00:00:00`, created: "1" },
+        { CEDULA: 111, SAP_PDV: 1, ESTADO: "EN PDV", FECHA: `${HOY}T00:00:00`, HORA: "04:01:42 PM", NOMBRE_PDV: "PUNTO 1", CIUDAD_PDV: "CALI", CIUDAD_USUARIO: "BOGOTA", created: "1" },
         { CEDULA: 222, SAP: 1, FECHA_INGRESO: `${AYER}T00:00:00`, created: "1" },
         { CEDULA: 333, SAP: 1, FECHA_INGRESO: HOY, HORA_SALIDA: "17:00:00", created: "1" },
     ],

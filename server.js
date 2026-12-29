@@ -23,7 +23,7 @@ const COLECCIONES = {
     ventas: "venta_teorica_plastico",
 };
 
-const EN_PUNTO = "EN PUNTO";
+const ESTADOS_EN_PUNTO = ["EN PDV", "EN PUNTO"]; // el bot guarda "EN PDV"
 const ZONA_HORARIA = "America/Bogota";
 const CANTIDAD_MAXIMA = 999;
 const CACHE_PRODUCTOS_MS = 10 * 60 * 1000;
@@ -125,10 +125,10 @@ function diaIngreso(ingreso) {
     return Number.isNaN(creado.getTime()) ? "" : diaBogota(creado);
 }
 
-// La salida puede venir como ESTADO distinto de "EN PUNTO", como fecha u hora de salida, o como registro aparte
+// El bot deja ESTADO "EN PDV" mientras la persona está en el punto. La salida puede venir como otro ESTADO, como fecha u hora de salida, o como registro aparte
 function yaSalio(ingreso) {
     const estado = mayusculas(ingreso.ESTADO);
-    return (estado !== "" && estado !== EN_PUNTO)
+    return (estado !== "" && !ESTADOS_EN_PUNTO.includes(estado))
         || primero(ingreso, ["FECHA_SALIDA", "HORA_SALIDA"]) !== null
         || ["TIPO", "REGISTRO", "ACCION"].some((campo) => mayusculas(ingreso[campo]) === "SALIDA");
 }
@@ -166,7 +166,7 @@ async function consultarVisita(cedula) {
     if (yaSalio(ingreso)) {
         throw new ErrorApi(409, "YA_SALIO",
             "Ya registraste tu salida del punto de venta, por eso no puedes registrar ventas. Si sigues en el punto, vuelve al bot y registra tu ingreso.",
-            { nombre: mayusculas(primero(ingreso, ["NOMBRE", "NOMBRE_USUARIO"]) ?? usuario?.NOMBRE) });
+            { nombre: mayusculas(primero(ingreso, ["USUARIO", "NOMBRE", "NOMBRE_USUARIO"]) ?? usuario?.NOMBRE) });
     }
 
     const sap = texto(primero(ingreso, ["SAP_PDV", "SAP"]));
@@ -178,9 +178,9 @@ async function consultarVisita(cedula) {
     const visita = {
         cedula,
         sap,
-        nombre: mayusculas(primero(ingreso, ["NOMBRE", "NOMBRE_USUARIO"]) ?? usuario?.NOMBRE),
-        pdv: mayusculas(pdv?.PDV ?? ingreso.PDV),
-        poblacion: mayusculas(pdv?.POBLACION ?? primero(ingreso, ["POBLACION", "CIUDAD"])),
+        nombre: mayusculas(primero(ingreso, ["USUARIO", "NOMBRE", "NOMBRE_USUARIO"]) ?? usuario?.NOMBRE),
+        pdv: mayusculas(pdv?.PDV ?? primero(ingreso, ["NOMBRE_PDV", "PDV"])),
+        poblacion: mayusculas(pdv?.POBLACION ?? primero(ingreso, ["CIUDAD_PDV", "POBLACION", "CIUDAD"])),
     };
     for (const [k, v] of cacheVisitas) if (Date.now() >= v.expira) cacheVisitas.delete(k);
     cacheVisitas.set(cedula, { visita, dia: hoy(), expira: Date.now() + CACHE_VISITA_MS });
