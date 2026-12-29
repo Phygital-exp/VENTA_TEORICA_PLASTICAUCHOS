@@ -26,6 +26,8 @@ const COLECCIONES = {
 const ESTADOS_EN_PUNTO = ["EN PDV", "EN PUNTO"]; // el bot guarda "EN PDV"
 const ZONA_HORARIA = "America/Bogota";
 const CANTIDAD_MAXIMA = 999;
+const TALLA_MINIMA = 15;
+const TALLA_MAXIMA = 50;
 const CACHE_PRODUCTOS_MS = 10 * 60 * 1000;
 const CACHE_ENVIOS_MS = 60 * 60 * 1000;
 const CACHE_VISITA_MS = 30 * 1000; // corto: al marcar salida se debe bloquear pronto
@@ -265,8 +267,11 @@ app.post("/api/venta/:cedula", manejar(async (req, res) => {
     const [visita, productos] = await Promise.all([obtenerVisita(req.params.cedula), obtenerProductos()]);
     const producto = productos.find((p) => p.producto === mayusculas(body.producto));
     if (!producto) throw new ErrorApi(404, "PRODUCTO_NO_EXISTE", "Ese producto no existe. Búscalo de nuevo.");
-    const talla = producto.tallas.find((t) => mismo(t, body.talla));
-    if (talla === undefined) throw new ErrorApi(400, "TALLA_INVALIDA", "Elige una talla de la lista.");
+    // La talla la escribe la persona: puede ser una que no esté en la base
+    const talla = /^\d{2}$/.test(texto(body.talla)) ? Number(body.talla) : 0;
+    if (talla < TALLA_MINIMA || talla > TALLA_MAXIMA) {
+        throw new ErrorApi(400, "TALLA_INVALIDA", `Escribe una talla de ${TALLA_MINIMA} a ${TALLA_MAXIMA}.`);
+    }
 
     const id = `${visita.cedula}|${envio}`;
     const venta = await enOrden(id, () => registrarVenta(id, () => ({

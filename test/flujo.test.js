@@ -85,7 +85,9 @@ test("rechaza cantidades, tallas y productos inválidos", async () => {
     for (const cantidad of ["0", "-1", "1.5", "a", "", null, "1000"]) {
         assert.equal((await vender({ cantidad })).codigo, "CANTIDAD_INVALIDA");
     }
-    assert.equal((await vender({ talla: 36 })).codigo, "TALLA_INVALIDA");
+    for (const talla of ["", "abc", "3", "14", "51", "340", "35.5", null]) {
+        assert.equal((await vender({ talla })).codigo, "TALLA_INVALIDA");
+    }
     assert.equal((await vender({ producto: "OTRO" })).codigo, "PRODUCTO_NO_EXISTE");
     assert.equal((await vender({ envio: "" })).codigo, "DATOS_INVALIDOS");
     assert.equal(ventas.length, 0);
@@ -99,6 +101,12 @@ test("guarda la venta con la estructura acordada", async () => {
         NOMBRE: "PERSONA 111", PDV: "PUNTO 1", CEDULA: 111, SAP: 1, PRODUCTO: "ARES NG", TALLA: 34,
         CANTIDAD_VENDIDA: 2, FECHA_REGISTRO: `${HOY}T00:00:00`, POBLACION: "CALI",
     });
+});
+
+test("acepta una talla escrita que no está en la base", async () => {
+    ventas.length = 0;
+    assert.equal((await vender({ talla: "43" })).guardado, true);
+    assert.equal(ventas[0].TALLA, 43);
 });
 
 test("doble toque y reintentos no duplican; dos ventas iguales sí cuentan", async () => {
