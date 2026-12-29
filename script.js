@@ -6,6 +6,8 @@ const EN_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 const PROXY_URL = EN_LOCAL ? "http://localhost:3000" : "https://ventateoricaplasticauchos-production.up.railway.app";
 const TIEMPO_MAXIMO_MS = 60000;
 const CANTIDAD_MAXIMA = 999;
+const TALLA_MINIMA = 15;
+const TALLA_MAXIMA = 50;
 
 // Errores que no dejan registrar ventas y qué se le muestra a la persona
 const BLOQUEOS = {
@@ -192,10 +194,8 @@ function pantallaVenta(producto) {
     mostrar(`
         <h1>${esc(producto.producto)}</h1>
         <form id="formVenta" novalidate>
-            <h2>1. Toca la talla que vendiste</h2>
-            <div class="tallas" role="radiogroup" aria-label="Talla">${producto.tallas.map((t) => `
-                <label><input type="radio" name="talla" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")}
-            </div>
+            <h2>1. Escribe la talla que vendiste</h2>
+            <input id="talla" class="campo-talla" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="Ej: 36" aria-label="Talla">
             <h2>2. ¿Cuántos pares vendiste?</h2>
             <div class="cantidad">
                 <button type="button" id="menos" aria-label="Quitar uno">−</button>
@@ -206,19 +206,25 @@ function pantallaVenta(producto) {
         </form>`, { atras: pantallaProductos });
 
     const campo = $("cantidad");
+    const campoTalla = $("talla");
     const cambiar = (n) => { campo.value = Math.min(CANTIDAD_MAXIMA, Math.max(1, Number(campo.value) + n)); envio = codigoEnvio(); };
     $("menos").onclick = () => cambiar(-1);
     $("mas").onclick = () => cambiar(1);
-    $("formVenta").oninput = () => { campo.value = campo.value.replace(/\D/g, ""); envio = codigoEnvio(); };
+    $("formVenta").oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, ""); envio = codigoEnvio(); };
     $("formVenta").onsubmit = async (e) => {
         e.preventDefault();
-        const talla = pantalla.querySelector("[name=talla]:checked")?.value;
+        const talla = Number(campoTalla.value);
         const cantidad = Number(campo.value);
-        if (!talla) return avisar("Toca la talla que vendiste.");
+        if (!talla) { campoTalla.focus(); return avisar("Escribe la talla que vendiste."); }
+        if (talla < TALLA_MINIMA || talla > TALLA_MAXIMA) {
+            campoTalla.focus();
+            return avisar(`Revisa la talla: debe ser de ${TALLA_MINIMA} a ${TALLA_MAXIMA}.`);
+        }
         if (!cantidad) { campo.focus(); return avisar("Escribe cuántos pares vendiste."); }
         document.activeElement.blur();
         const r = await preguntar(`<h2>¿Está bien esta venta?</h2>
             <p class="resumen"><strong>${esc(producto.producto)}</strong><br>Talla <strong>${esc(talla)}</strong><br>Vendiste <strong>${pares(cantidad)}</strong></p>
+            ${producto.tallas.some((t) => Number(t) === talla) ? "" : `<p class="ojo">⚠️ La talla ${talla} no aparece en la lista de este producto. Revisa que esté bien escrita.</p>`}
             <p>Después de registrarla no se puede cambiar.</p>`,
         [{ texto: "Sí, registrar", valor: "si", clase: "verde" }, { texto: "No, corregir", valor: "", clase: "claro" }]);
         if (r !== "si") return;
