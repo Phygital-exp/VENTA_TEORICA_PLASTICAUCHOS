@@ -181,6 +181,7 @@ async function consultarVisita(cedula) {
         cedula,
         sap,
         nombre: mayusculas(primero(ingreso, ["USUARIO", "NOMBRE", "NOMBRE_USUARIO"]) ?? usuario?.NOMBRE),
+        direccion: mayusculas(pdv?.DIRECCION),
         pdv: mayusculas(pdv?.PDV ?? primero(ingreso, ["NOMBRE_PDV", "PDV"])),
         poblacion: mayusculas(pdv?.POBLACION ?? primero(ingreso, ["CIUDAD_PDV", "POBLACION", "CIUDAD"])),
     };
@@ -250,8 +251,8 @@ app.get("/", (req, res) => res.json({ status: "ok", service: "proxy-venta-teoric
 
 // 1. Cédula: valida el ingreso de hoy y entrega los datos del punto y los productos
 app.get("/api/ingreso/:cedula", manejar(async (req, res) => {
-    const { cedula, nombre, pdv, sap, poblacion } = await consultarVisita(validarCedula(req.params.cedula));
-    res.json({ visita: { nombre, cedula, pdv, sap, poblacion }, productos: await obtenerProductos() });
+    const { cedula, nombre, pdv, sap, poblacion, direccion } = await consultarVisita(validarCedula(req.params.cedula));
+    res.json({ visita: { nombre, cedula, pdv, sap, poblacion, direccion }, productos: await obtenerProductos() });
 }));
 
 // 2. Registra una venta: { producto, talla, cantidad, envio }

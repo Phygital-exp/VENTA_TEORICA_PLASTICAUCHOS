@@ -15,7 +15,7 @@ const db = {
         { CEDULA: 222, SAP: 1, FECHA_INGRESO: `${AYER}T00:00:00`, created: "1" },
         { CEDULA: 333, SAP: 1, FECHA_INGRESO: HOY, HORA_SALIDA: "17:00:00", created: "1" },
     ],
-    pdv_plastico: [{ SAP: 1, PDV: "Punto 1", POBLACION: "Cali" }],
+    pdv_plastico: [{ SAP: 1, PDV: "Punto 1", POBLACION: "Cali", DIRECCION: "Calle 1" }],
     productos_plastico: [
         { SAP_PDV: 1, PRODUCTO: "ZOE BL", MODELO: "ZOE", TALLA: 36 },
         { SAP_PDV: 2, PRODUCTO: "ARES NG", MODELO: "ARES", TALLA: 35 },
@@ -75,7 +75,7 @@ test("solo entra quien tiene ingreso hoy y sigue en el punto", async () => {
 
 test("entrega los datos del punto y los productos de toda la base", async () => {
     const r = await pedir("GET", "/ingreso/111");
-    assert.deepEqual(r.visita, { nombre: "PERSONA 111", cedula: "111", pdv: "PUNTO 1", sap: "1", poblacion: "CALI" });
+    assert.deepEqual(r.visita, { nombre: "PERSONA 111", cedula: "111", pdv: "PUNTO 1", sap: "1", poblacion: "CALI", direccion: "CALLE 1" });
     assert.deepEqual(r.productos, [
         { producto: "ARES NG", modelo: "ARES", tallas: [34, 35] }, { producto: "ZOE BL", modelo: "ZOE", tallas: [36] },
     ]);
