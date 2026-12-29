@@ -1,0 +1,5 @@
+node_modules/
+
+# Archivos del cliente (el repositorio es público)
+*.xlsx
+*.pdf

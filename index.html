@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b5cad">
+    <meta name="robots" content="noindex">
+    <title>Venta teórica Plasticauchos</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👟</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="barra">
+        <button id="btnVolver" class="barra-btn" type="button" hidden>‹ Volver</button>
+        <span class="barra-titulo">Venta teórica</span>
+        <button id="btnSalir" class="barra-btn" type="button" hidden>Salir</button>
+    </header>
+
+    <main id="pantalla"></main>
+
+    <div id="cargando" class="cargando" role="status" hidden>
+        <div class="rueda"></div>
+        <p id="cargandoTexto">Cargando…</p>
+    </div>
+    <div id="aviso" class="aviso" role="alert" hidden></div>
+    <dialog id="dialogo"></dialog>
+
+    <noscript>Activa JavaScript para usar esta página.</noscript>
+    <script src="script.js"></script>
+</body>
+</html>
